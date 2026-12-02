@@ -1,6 +1,6 @@
 {
   "version": "0.1.1",
-  "publicReleaseNotes": "rer 0.2.175: setup finishes inside an agent sandbox that refuses ps",
+  "publicReleaseNotes": "rer 0.2.177: setup finishes inside an agent sandbox that refuses ps",
   "migrations": [],
   "breaking": false,
   "agentUpdateInstructions": "Install the pinned dependencies, build the application and follow OPERATIONS.md for configuration and recovery.",
