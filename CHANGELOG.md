@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1 — 2026-12-02
+
+rer 0.2.175: setup finishes inside an agent sandbox that refuses ps
+
 ## 0.1.0
 
 - First public release of Handset, with the business phone operations workspace for calling, routing and records.
