@@ -4,15 +4,15 @@
 
 Free, open source business phone system and cloud contact center.
 
-100% free, open source alternative to RingCentral, Zoom Phone and Dialpad.
-Homepage and docs: [run-handset.com](https://run-handset.com).
-
 Handset is a new seed. This checkout contains the Base technical foundation:
 the Lobby, owner sign-in, local development and a static run site. Phone-system
 and contact-center capabilities are targets, and none is implemented yet.
 Read [CONTRACT.md](CONTRACT.md) and [ACCEPTANCE.md](ACCEPTANCE.md) for the target
 and its missing acceptance evidence. The run site's `/contract` page renders the
 root contract through Base's shared parser.
+
+100% free, open source alternative to RingCentral, Zoom Phone and Dialpad.
+Homepage and docs: [run-handset.com](https://run-handset.com).
 
 ## Run locally
 

@@ -14,6 +14,7 @@ export function Hero() {
       <p className="hero-day"><Groups groups={[[date, `${businesses} businesses`, `${calls.total} calls`], [`${calls.people} by people + ${calls.receptionist} by the receptionist`]]} /></p>
     </div>
     <div className="hero-offer">
+      <p className="in-development"><strong>In development.</strong> Handset cannot make or answer phone calls yet.</p>
       <p className="hero-alt">100% free, open source alternative to <b>RingCentral</b>, <b>Zoom Phone</b> and <b>Dialpad</b></p>
       <Actions />
     </div>

@@ -20,6 +20,7 @@ import { usContract } from './us-spelling'
 const COPY = "document.querySelectorAll('.docs-copy').forEach(b=>{b.hidden=false;b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(b.closest('.docs-code').querySelector('code').textContent);b.textContent='Copied';setTimeout(()=>{b.textContent='Copy'},1600)}catch{}})})"
 
 const TITLE = 'Handset · Free, open source business phone system'
+const DESCRIPTION = 'In development: an open source business phone system. Handset cannot make or answer phone calls yet.'
 const SHARE = `${identity.runSite}/site/share.jpg`
 const FONTS = ['/fonts/archivo/archivo-latin-wght.woff2', '/fonts/ibm-plex-sans/ibm-plex-sans-latin-wght.woff2']
 
@@ -64,7 +65,7 @@ export function sitePages({ styles, contract, hosting }: SiteContext): SiteBuild
   const us = contract && usContract(contract)
   return {
     pages: [
-      { path: '/', html: document(TITLE, TITLE, <Landing />) },
+      { path: '/', html: document(TITLE, DESCRIPTION, <Landing />) },
       { path: '/run', html: base('run', runPageHtml(site, data, us), 'Run Handset', 'Run Handset on your computer. 100% free and open source.') },
       ...(us ? [{ path: '/contract', html: base('contract', contractPageHtml(site, data, us), 'Contract · Handset', 'What Handset is being built to do, and how much of it the code does today.') }] : []),
       { path: '/docs', html: document(docs().title, docs().description, <DocsIndex />) },

@@ -10,7 +10,8 @@
 .home-hero h1 { padding-bottom: .17em; margin-bottom: -.17em; line-height: .76; letter-spacing: -.055em; word-spacing: .14em; }
 .home-hero h1 .line { display: block; white-space: nowrap; }
 .hero-day { font-family: var(--font-mono); color: var(--white); }
-.hero-alt { font-family: var(--font-sans); color: var(--white); text-wrap: pretty; }
+.in-development, .hero-alt { font-family: var(--font-sans); color: var(--white); text-wrap: pretty; }
+.in-development strong { font-weight: 600; }
 .hero-alt b { font-weight: 600; white-space: nowrap; }
 /* The day's line fits on one line from 1200 px; narrower it takes two, one group each, and drops the separator between them. */
 @media (max-width: 1199.98px) {
@@ -27,7 +28,8 @@
   .hero-day { margin-top: calc(31.4 * var(--h)); margin-left: calc(14 * var(--h)); max-width: calc(820 * var(--h)); font-size: max(13px, calc(16.1 * var(--h))); line-height: 1.4; }
   .hero-offer { left: calc(50% - 768 * var(--h) + 986 * var(--h)); top: calc(76 * var(--h)); width: calc(530 * var(--h)); }
   /* The offer scales with the plate but never below the header's 15 px type and a 44 px button. */
-  .hero-alt { font-size: max(15px, calc(17.6 * var(--h))); line-height: 1.33; max-width: calc(530 * var(--h)); }
+  .in-development { margin-bottom: calc(12 * var(--h)); }
+  .in-development, .hero-alt { font-size: max(15px, calc(17.6 * var(--h))); line-height: 1.33; max-width: calc(530 * var(--h)); }
   .home-hero .cta-row { margin-top: calc(20 * var(--h)); gap: calc(14 * var(--h)) calc(28 * var(--h)); font-size: max(15px, calc(16.5 * var(--h))); }
   .home-hero .run-button { min-height: max(44px, calc(48 * var(--h))); padding: 0 calc(31 * var(--h)); }
 }
@@ -50,7 +52,8 @@
   /* Never wider than the column: the longer group is 40 characters, 24 em. */
   .hero-day { margin-top: 18px; font-size: clamp(13px, min(3.6cqi, (100cqi - 2 * var(--gutter)) / 24.2), 17px); line-height: 1.6; }
   .hero-offer { margin-top: 22px; }
-  .hero-alt { font-size: clamp(16px, 4.2cqi, 19px); line-height: 1.45; }
+  .in-development { margin-bottom: 12px; }
+  .in-development, .hero-alt { font-size: clamp(16px, 4.2cqi, 19px); line-height: 1.45; }
   .home-hero .cta-row { margin-top: 22px; gap: 18px 28px; font-size: 17px; }
   .home-hero .run-button { min-height: 52px; }
 }
