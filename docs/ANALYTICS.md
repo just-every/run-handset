@@ -8,6 +8,28 @@ The native API and customer-call CSV use the same current-owner authorization as
 the console. Scheduled reports bind the formula revision and exact owner recipient;
 a revoked owner or changed owner version prevents delivery.
 
+In **Settings → Queue reports**, the first number in the **Service level**
+fraction counts entries answered at or before the answer target T. The second
+counts all answers, including late ones (`exclude-abandons`), or all answers
+plus eligible abandons (`include-abandons`). If the second number is zero,
+service level is unavailable.
+
+Subtract **Abandons excluded as short** from all abandons to get the eligible
+count. Excluding shorts removes only waits **below** the short-abandon
+threshold S. A wait of exactly S seconds qualifies. With shorts included or
+S set to zero, all abandons qualify. The abandonment rate and mean abandon
+wait use this eligible group under either service method.
+
+**Including shorts always shows zero excluded**, even if there were short
+waits. Three abandons could total 21 seconds as 5, 6 and 10 or as 7, 7 and 7.
+With two of three answers on time, `include-abandons` gives **2 / 6** for both
+sets. Exclude waits under 6 seconds and the first set gives **2 / 5**, the
+second **2 / 6**. With `exclude-abandons`, both stay at **2 / 3**.
+
+The original totals alone can’t tell you how many waits were under 6 seconds.
+Check the wait breakdown for that queue and period. If it changed after
+printing, use the corrected report with its own configuration and source revisions.
+
 **Average speed of answer (ASA)** uses the reviewed queue entries for the
 selected interval. Add the seconds from entry into this queue until answer
 and divide by the number of answered entries, including answers after the

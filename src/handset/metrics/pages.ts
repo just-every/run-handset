@@ -8,6 +8,27 @@ type Report=Awaited<ReturnType<typeof liveReport>>
 const selection=(title:string,name:string,values:string[],selected:string)=>{const controlId=id();return `<label for="${controlId}">${e(title)}</label><select id="${controlId}" name="${e(name)}">${values.map(value=>`<option value="${e(value)}" ${value===selected?'selected':''}>${e(value)}</option>`).join('')}</select>`}
 const numberField=(title:string,name:string,value:number)=>field(title,name,String(value),'number')
 const value=(metric:{numerator:number;denominator:number;value:number|null},percent=false)=>metric.value===null?'Unavailable (zero denominator)':`${percent?(metric.value*100).toFixed(2)+'%':Number(metric.value.toFixed(4))} (${metric.numerator} / ${metric.denominator})`
+const formatSeconds=(n:number)=>`${n} ${n===1?'second':'seconds'}`
+function shortPolicy(c:Config,abandoned:number){
+ if(abandoned===0)return 'No abandons were recorded in this period.'
+ if(c.shortSeconds===0)return 'At a cutoff of 0 seconds, every abandon is eligible.'
+ const cutoff=formatSeconds(c.shortSeconds)
+ return c.excludeShort
+  ? `Only waits under ${cutoff} are excluded. A wait of exactly ${cutoff} is eligible.`
+  : `All abandons are eligible. This zero alone can’t tell you how many waits were under ${cutoff}.`
+}
+function serviceCounts({config:c,serviceLevel,totals}:Report){
+ const {answered,abandoned,eligibleAbandons,shortAbandons}=totals
+ const target=c.targetSeconds===0?'immediately':`in ${formatSeconds(c.targetSeconds)} or less`
+ const counted=c.method==='include-abandons'
+  ? `${serviceLevel.denominator} counted = ${answered} answered + ${eligibleAbandons} eligible ${eligibleAbandons===1?'abandon':'abandons'}.`
+  : `${answered} answered in total. Abandons don’t affect service level.`
+ return `<dt>Service level</dt><dd aria-describedby="service-counts abandon-counts">${e(value(serviceLevel,true))}</dd>
+ <dt>How to read service level</dt><dd id="service-counts">${serviceLevel.numerator} answered ${e(target)}.
+ <span class="hs-row-meta">${e(counted)}${answered?' Late answers count toward this total.':''}</span></dd>
+ <dt>Short-abandon policy</dt><dd id="abandon-counts">${abandoned} abandoned − ${shortAbandons} excluded as short = ${eligibleAbandons} eligible.
+ <span class="hs-row-meta">${e(shortPolicy(c,abandoned))}</span></dd>`
+}
 function answerWait(asa:Report['asaSeconds']){
  const {numerator:seconds,denominator:answered}=asa
  const [average,calculation]=asa.value===null
@@ -19,7 +40,14 @@ function answerWait(asa:Report['asaSeconds']){
 }
 export function reportBody(report:Report,interactive=false){
  const c=report.config
- return `<p>${report.finalized?'Finalized entries':'Provisional entries: '+report.provisional} · ${e(report.formulaVersion)} · Configuration ${c.revision}</p><p>${e(new Date(c.startAt).toISOString())} to ${e(new Date(c.endAt).toISOString())}, end excluded. Display timezone: ${e(c.timezone)}. ${e(new Intl.DateTimeFormat('en-US',{timeZone:c.timezone,dateStyle:'medium',timeStyle:'long'}).format(c.startAt))}</p><p>Service level: ${e(c.method)}; answer target T ${c.targetSeconds}s; short threshold S ${c.shortSeconds}s; short abandons ${c.excludeShort?'excluded':'included'}. Callback work keeps its parent and adds no inbound arrival.</p><dl><dt>Service level</dt><dd>${e(value(report.serviceLevel,true))}</dd>${answerWait(report.asaSeconds)}<dt>Eligible abandonment</dt><dd>${e(value(report.abandonment,true))}</dd><dt>Mean eligible abandon wait (seconds)</dt><dd>${e(value(report.averageAbandonSeconds))}</dd><dt>Average handled time (seconds)</dt><dd>${e(value(report.ahtSeconds))}</dd>${Object.entries(report.totals).map(([name,total])=>`<dt>${e(name.replace(/([A-Z])/g,' $1'))}</dt><dd>${total}</dd>`).join('')}</dl>${nativeBody(report,interactive)}<h2>Agent timelines</h2>${Object.entries(report.agents).map(([agent,metrics])=>`<h3>${e(agent)}</h3><dl><dt>Occupancy</dt><dd>${e(value(metrics.occupancy,true))}</dd><dt>Staffed seconds</dt><dd>${metrics.staffedSeconds}</dd><dt>Logged-in seconds</dt><dd>${metrics.loggedInSeconds}</dd><dt>Answered / missed offers</dt><dd>${metrics.answeredOffers} / ${metrics.missedOffers}</dd>${Object.entries(metrics.durations).map(([state,seconds])=>`<dt>${e(state)}</dt><dd>${seconds} seconds</dd>`).join('')}</dl><p>Excluded from staffed denominator: ${e(metrics.excludedStaffedStates.join(', '))}.</p>`).join('')||'<p>No supplied agent segments.</p>'}<h2>Source entries</h2><ul>${sourceEntriesBody(report)}</ul><p>Source revisions: ${e(report.sourceRevisions.map(s=>s.id+' v'+s.revision).join(', '))}. Source hash: ${e(report.sourceHash)}. ${e(report.source)}</p>`
+ return `<p>${report.finalized?'Finalized entries':'Provisional entries: '+report.provisional} · ${e(report.formulaVersion)} · Configuration ${c.revision}</p><p>${e(new Date(c.startAt).toISOString())} to ${e(new Date(c.endAt).toISOString())}, end excluded. Display timezone: ${e(c.timezone)}. ${e(new Intl.DateTimeFormat('en-US',{timeZone:c.timezone,dateStyle:'medium',timeStyle:'long'}).format(c.startAt))}</p><p>Service level: ${e(c.method)}; answer target T ${c.targetSeconds}s; short threshold S ${c.shortSeconds}s; short abandons ${c.excludeShort?'excluded':'included'}. Callback work keeps its parent and adds no inbound arrival.</p><dl>
+ ${serviceCounts(report)}
+ ${answerWait(report.asaSeconds)}
+ <dt>Eligible abandonment</dt><dd>${e(value(report.abandonment,true))}</dd><dt>Mean eligible abandon wait (seconds)</dt><dd>${e(value(report.averageAbandonSeconds))}</dd><dt>Average handled time (seconds)</dt><dd>${e(value(report.ahtSeconds))}</dd>
+ ${Object.entries(report.totals).map(([name,total])=>{
+  if(name==='shortAbandons')return `<dt>Abandons excluded as short</dt><dd aria-describedby="abandon-counts">${total}</dd>`
+  return `<dt>${e(name.replace(/([A-Z])/g,' $1'))}</dt><dd>${total}</dd>`
+ }).join('')}</dl>${nativeBody(report,interactive)}<h2>Agent timelines</h2>${Object.entries(report.agents).map(([agent,metrics])=>`<h3>${e(agent)}</h3><dl><dt>Occupancy</dt><dd>${e(value(metrics.occupancy,true))}</dd><dt>Staffed seconds</dt><dd>${metrics.staffedSeconds}</dd><dt>Logged-in seconds</dt><dd>${metrics.loggedInSeconds}</dd><dt>Answered / missed offers</dt><dd>${metrics.answeredOffers} / ${metrics.missedOffers}</dd>${Object.entries(metrics.durations).map(([state,seconds])=>`<dt>${e(state)}</dt><dd>${seconds} seconds</dd>`).join('')}</dl><p>Excluded from staffed denominator: ${e(metrics.excludedStaffedStates.join(', '))}.</p>`).join('')||'<p>No supplied agent segments.</p>'}<h2>Source entries</h2><ul>${sourceEntriesBody(report)}</ul><p>Source revisions: ${e(report.sourceRevisions.map(s=>s.id+' v'+s.revision).join(', '))}. Source hash: ${e(report.sourceHash)}. ${e(report.source)}</p>`
 }
 export function configForm(c?:Config){
  const startAt=c?.startAt??Date.parse(new Date().toISOString().slice(0,10)+'T00:00:00Z'),endAt=c?.endAt??startAt+86400000

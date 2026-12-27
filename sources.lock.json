@@ -436,7 +436,7 @@
       "executable": false
     },
     "docs/ANALYTICS.md": {
-      "sha256": "7817c4681451e0726a760ce147f5c8e1313d242947cc194aaf164e0c8ce788c4",
+      "sha256": "4f2869fa146d8f48ce4ceec3332b637d03d7a7b12a30d81d43bbff4a1226a2b0",
       "executable": false
     },
     "docs/API.md": {
@@ -2836,7 +2836,7 @@
       "executable": false
     },
     "src/handset/metrics/pages.ts": {
-      "sha256": "fc1259b26dc3fe5a29b996fe6a95b3d84f62a314c064a805fbfd6e5d20219f11",
+      "sha256": "ce0a53736a31ff26ae2147749afec4ee07b4b8b86627b79b0ebbf9eb5c2f2756",
       "executable": false
     },
     "src/handset/metrics/receptionist-pages.ts": {
