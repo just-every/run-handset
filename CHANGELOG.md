@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.2 — 2026-12-27
+
+Find supplied transcript passages through the final minute of the day, open the cited owner and time range, and flag a saved promise when its wording changes. The public homepage puts Handset’s development status first.
+
+No new migrations. Keep rer 0.2.177 and existing installation settings.
+
+To go back, serve v0.1.1 again on the same data and settings. Transcripts, corrections and saved promises stay. The new search page, its links to the cited time range and the review flag go away until you return. Every transcript read is still written to the audit record on both versions.
+
 ## 0.1.1 — 2026-12-02
 
 rer 0.2.177: setup finishes inside an agent sandbox that refuses ps

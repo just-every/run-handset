@@ -1,8 +1,11 @@
 {
-  "version": "0.1.1",
-  "publicReleaseNotes": "rer 0.2.177: setup finishes inside an agent sandbox that refuses ps",
+  "version": "0.1.2",
+  "publicReleaseNotes": "Find supplied transcript passages through the final minute of the day, open the cited owner and time range, and flag a saved promise when its wording changes. The public homepage puts Handset’s development status first.",
   "migrations": [],
   "breaking": false,
-  "agentUpdateInstructions": "Install the pinned dependencies, build the application and follow OPERATIONS.md for configuration and recovery.",
-  "previousVersion": "0.1.0"
+  "agentUpdateInstructions": "Back up v0.1.1 and retain local settings and changes. Keep rer 0.2.177 and the existing migration ledger. Reopen a saved workshop follow-up after a text correction and confirm only the cited task is flagged. HND-014 remains partial. To go back, serve v0.1.1 again on the same data and settings. Transcripts, corrections and saved promises stay. The new search page, its links to the cited time range and the review flag go away until you return. Every transcript read is still written to the audit record on both versions.",
+  "previousVersion": "0.1.1",
+  "date": "2026-12-27",
+  "contractChanges": {},
+  "extensionPointChanges": []
 }
