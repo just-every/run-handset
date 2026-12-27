@@ -392,7 +392,7 @@
       "executable": false
     },
     "ACCEPTANCE.md": {
-      "sha256": "69ebba96dc927cd79a191ddab1682daccdf547cddb5e5ef783e67d85318c89eb",
+      "sha256": "e2904b5c9c27156b1ee7234656044ceb13ef6271919889edcce517bad6ebfb08",
       "executable": false
     },
     "agent-surface.json": {
@@ -416,7 +416,7 @@
       "executable": false
     },
     "CONTRACT.md": {
-      "sha256": "73038acc959f6a31c0b9a53def0dbaa54a7e42ba79d30e5b1867db04ed691d25",
+      "sha256": "c6a98ab8a109b409145fc8676dcb1817dd1266dcbf9507f6992756922630101c",
       "executable": false
     },
     "deploy-demo.json": {
@@ -516,7 +516,7 @@
       "executable": false
     },
     "docs/HANDSET-TRANSCRIPTS.md": {
-      "sha256": "bf0bc85f7fa7a76a7dffb54e05b021707716d557bff046ff48c8a070759b90a9",
+      "sha256": "5996f47b175f2cf7c001b07a917022e6688314678983aeb41553e90b4b01e147",
       "executable": false
     },
     "docs/HTTP-DOORS.md": {
@@ -1089,6 +1089,10 @@
     },
     "public/handset-prompts.js": {
       "sha256": "b65d1a87a3a13fb5edc4a757521eb6e23dfed6103f5c0c2d36bdc529ea847700",
+      "executable": false
+    },
+    "public/handset-transcripts.css": {
+      "sha256": "85a028e53e82315edf8a6500c317d9f613f7c2abbea649d663fb77c73c5e1189",
       "executable": false
     },
     "public/rer-theme.css": {
@@ -3264,7 +3268,7 @@
       "executable": false
     },
     "src/handset/transcripts/console.ts": {
-      "sha256": "24876de68213cdec68cd501fb5e41f92e2b930616e34edd1e1b384bea905492a",
+      "sha256": "82bb5c8a16c0b79f7e1d32cc26c6ff7a709939cfd26e9f77eddb801b48a7b42f",
       "executable": false
     },
     "src/handset/transcripts/doors.ts": {
@@ -3276,7 +3280,7 @@
       "executable": false
     },
     "src/handset/transcripts/pages.ts": {
-      "sha256": "3f1bc140b6e7f1a79c8c52551cae8282b745060e8a00f55c842b80d72e98dbdb",
+      "sha256": "d4ba397b40b72bf1d6fe02f6888569048ab27f710aaaab0b5bf718d7cf320a87",
       "executable": false
     },
     "src/handset/voicemail/console.ts": {
@@ -5772,7 +5776,7 @@
       "executable": false
     },
     "tests/handset-media-privacy.mjs": {
-      "sha256": "8edb6830e76c48764f849d9068274dd32321fee711774765c5a835decb642692",
+      "sha256": "3b7e3da56cfcc5721d31327a1aab53f37be39a2494e5b4c46475634ee96dd594",
       "executable": false
     },
     "tests/handset-outbound.mjs": {
@@ -6008,7 +6012,7 @@
       "executable": false
     },
     "tests/helpers/handset-transcript-week.mjs": {
-      "sha256": "977e92d38b501bb41f3cc610b4c277a5255f039e6aeb6daa7edcd30aa39eec1e",
+      "sha256": "1b75f42aa13c2242ac41668fb8a67d84762952c2750d27e18030405ef6738a52",
       "executable": false
     },
     "tests/helpers/handset-transcripts.mjs": {

@@ -16,8 +16,8 @@ export async function transcriptPage(request:Request,env:Bindings,actor:Session,
    throw error
   }
  }else{
-  // Search context belongs to the return link, never to a detail read or write.
-  for(const key of ['q','day','from','to','numberId','ownerId','recordingId'])api.searchParams.delete(key)
+  // Search and comparison context are only for navigation in the console.
+  for(const key of ['q','day','from','to','numberId','ownerId','recordingId','review','passage','reviewAt'])api.searchParams.delete(key)
  }
  if(request.method==='POST'){
   if(!/^\/[0-9a-f-]{36}\/corrections$/.test(suffix)||!value)throw new Fault('not_found',404)

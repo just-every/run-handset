@@ -102,6 +102,30 @@ form. Every page reuses the API's independent current text and source authority.
 Desktop and handset journeys cover a seven-call week, the Tuesday citation
 and owner, bilingual history, missing text and denied reads.
 
+### Check a saved task against another line
+
+From a saved note, choose **Review against the full transcript**. Read the
+passages in time order, including lines that did not match the search. Pick
+the line that supports your decision. For a correction to the citation itself,
+pick the corrected line. You can also start at any passage and choose
+**Compare with a saved task**. Check the task, owner and saved date before
+choosing between similar notes.
+
+The comparison keeps the saved citation and due state visible. You can
+propose revised wording with a UTC time or a pending date, propose cancellation,
+or keep the task as saved. **Discard proposal** clears your entries. Use
+separate tabs to compare more than one task at once.
+
+Proposals exist only on the open page. The address identifies the saved note,
+the selected passage and the transcript revision. Reopening it reads the
+evidence again. If either passage changed, check the earlier wording and
+history before comparing the current text. A note outside the displayed
+window cannot be selected by its previous link.
+
+The transcript supports adding annotations and correcting text. Neither
+operation replaces or cancels a saved task. Leaving the page or reloading
+loses the proposal, including any reason. No proposal is sent or executed.
+
 ### Offline handover exercise
 
 With the pinned dependencies installed, run the supplied-text projection test
@@ -116,3 +140,10 @@ Compare the two dates matching “workshop booking”. On Tuesday 20 October, th
 promise cites Speaker B at 32.005–37.049 seconds. The correction says four
 places in Cedar. The earlier Desk note says six in Oak and needs review.
 The cabinet check is a separate pending action in the full transcript.
+
+On Wednesday, “Exhibit labels” finds two Thursday proofs. Compare the blue
+hall task with the line at 28.095 seconds and the green hall task with the
+line at 41 seconds. The first moves the proof to Friday at 15:30 UTC. The
+second cancels the green proof. The west annex has its own Thursday task.
+The test follows these comparison links and reopens them after a further
+correction. It exercises the supplied records in memory without saving tasks.

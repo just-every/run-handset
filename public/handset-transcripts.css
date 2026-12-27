@@ -1,0 +1,27 @@
+/* Keep the saved note beside its citation where both fit. */
+.transcript-task { padding: 22px 0; }
+.transcript-task:last-child { padding-bottom: 0; }
+#follow-ups .transcript-task:target, .hs-main .transcript-passage:target { scroll-margin-top: 12px; border-top: 3px solid var(--hs-focus); }
+.transcript-task .hs-split { row-gap: 0; }
+.transcript-saved span { font-size: 18px; font-weight: 600; }
+.transcript-choices a { display: block; padding: 12px 0; text-decoration: none; }
+.transcript-choices a:hover { background: var(--hs-soft); }
+.transcript-choices strong { text-decoration: underline; text-underline-offset: 3px; }
+.transcript-choices q { color: var(--hs-ink); }
+
+/* These are local review controls. A radio choice is never a task update. */
+.hs-main .transcript-proposal fieldset { margin: 0; background: var(--hs-soft); }
+.hs-main .transcript-proposal label { margin-bottom: 12px; }
+.hs-main .transcript-proposal label:has(input[type=radio]) { display: flex; align-items: center; gap: 10px; min-height: 36px; cursor: pointer; }
+.hs-main .transcript-proposal label:has(:checked) { font-weight: 700; }
+#follow-ups .transcript-proposal input[type=radio] { flex: none; margin: 0; padding: 0; width: 20px; height: 20px; min-height: 20px; accent-color: var(--hs-ink); }
+.transcript-proposal:not(:has(:checked)) .proposed-details,
+.transcript-proposal:not(:has([value=scheduled]:checked, [value=pending]:checked)) .proposed-task,
+.transcript-proposal:not(:has([value=scheduled]:checked)) .proposed-time,
+.transcript-proposal [role=status] span { display: none; }
+.transcript-proposal:has([value=scheduled]:checked):has(:invalid) .incomplete,
+.transcript-proposal:has([value=scheduled]:checked):valid .replace,
+.transcript-proposal:has([value=pending]:checked):has(.proposed-task input:invalid) .incomplete,
+.transcript-proposal:has([value=pending]:checked):has(.proposed-task input:valid) .pending,
+.transcript-proposal:has([value=cancel]:checked) .cancel,
+.transcript-proposal:has([value=keep]:checked) .keep { display: block; font-weight: 600; }

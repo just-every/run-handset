@@ -122,7 +122,7 @@ test('Supplied workshop handover keeps one cited promise for review after a corr
  const { workshopWeek, revision } = await import('./helpers/handset-transcript-week.mjs')
  const { effectiveSegments, searchMatch } = await import('../src/handset/transcripts/evidence.ts')
  const { runnerImport } = await import('vite')
- const { module: { searchParams, searchPage, detailPage } } =
+ const { module: { searchParams, searchPage, detailPage, reviewContext } } =
   await runnerImport('./src/handset/transcripts/console.ts', { configFile: false })
  const week = workshopWeek()
  const project = row => ({ ...row, segments: effectiveSegments(row.original, row.corrections, row.recordingId) })
@@ -164,5 +164,48 @@ test('Supplied workshop handover keeps one cited promise for review after a corr
  }
  assert.deepEqual(await replay(corrected), ['hold', 'hinges'])
  assert.deepEqual(await replay(structuredClone(corrected)), ['hold', 'hinges'])
+
+ // Follow the rendered links. Neither later statement matches the initial
+ // search, and a separate task has the same owner and due time as the first.
+ const labels = new URL('/app/transcripts?q=Exhibit+labels', url)
+ const wednesday = project(week[2])
+ const [blue, green] = wednesday.annotations
+ const match = searchMatch(wednesday, labels.searchParams.get('q'), null)
+ assert.deepEqual(match.annotations, [blue, green])
+ const links = async response => [...(await response.text()).matchAll(/href="([^"]+)"/g)]
+  .map(m => new URL(m[1].replaceAll('&amp;', '&'), labels))
+ const starts = await links(await searchPage(labels, [match]))
+ const compare = async (task, segment) => {
+  const start = starts.find(link => link.searchParams.get('review') === task.id)
+  assert.ok(start)
+  const options = await links(await detailPage(start, wednesday, () => ''))
+  const selected = options.find(link => link.searchParams.get('review') === task.id && link.searchParams.get('passage') === segment.id)
+  assert.ok(selected)
+  const reopened = reviewContext(structuredClone(wednesday), selected)
+  assert.deepEqual(reopened.task, task)
+  assert.deepEqual(reopened.passage, segment)
+  assert.equal(reopened.search, labels.search)
+  assert.equal(reopened.changed.length, 0)
+  return selected
+ }
+ const move = wednesday.segments.find(s => s.id === 'move')
+ const cancel = wednesday.segments.find(s => s.id === 'cancel')
+ const moved = await compare(blue, move)
+ const cancelled = await compare(green, cancel)
+ const change = { ...revision, segment_id: move.id, created_at: blue.created_at + 60000,
+  replacement: 'Move the blue hall proof to Friday by 13:30 UTC.' }
+ const updated = project({ ...week[2], corrections: [change], revision: change.revision })
+ assert.deepEqual(reviewContext(updated, moved).changed.map(s => s.text), [change.replacement])
+ const revisedLinks = await links(await detailPage(moved, updated, () => ''))
+ const retry = revisedLinks.find(link => link.searchParams.get('review') === blue.id && link.searchParams.get('passage') === move.id)
+ assert.ok(retry)
+ const fresh = reviewContext(updated, retry)
+ assert.deepEqual(fresh.task, blue)
+ assert.equal(fresh.passage.text, change.replacement)
+ assert.equal(fresh.changed.length, 0)
+ assert.deepEqual(reviewContext(updated, cancelled).passage, cancel)
+ assert.equal(reviewContext(updated, cancelled).changed.length, 0)
+ const outsideWindow = { ...updated, annotations: updated.annotations.filter(a => a !== blue), annotationsBounded: true }
+ assert.equal(reviewContext(outsideWindow, moved).task, undefined)
  assert.deepEqual(week, workshopWeek(), 'supplied references and saved tasks remain unchanged')
 })
