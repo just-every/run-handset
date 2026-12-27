@@ -82,6 +82,13 @@ are unavailable. Callback work keeps its parent call and adds no inbound
 arrival. Agent segments must not overlap; staffed time excludes break and
 logged-out states. Logged-in time includes break and excludes logged-out time.
 
+In **Settings → Queue reports**, choose a configured queue. The numbers in
+parentheses beside **Average speed of answer** give the total seconds from
+queue entry to answer divided by the number of answered entries. Abandoned
+entries and callbacks contribute neither time nor count. Immediate answers
+count with zero wait. With no answers, the average is unavailable.
+See the [worksheet example](what-runs-today.md#average-speed-of-answer-in-queue-reports).
+
 Live and retained historical reports use the same event and formula versions.
 Changing formulas never changes source observations. Provisional entries are
 named and cannot be finalized. Historical snapshots retain their original

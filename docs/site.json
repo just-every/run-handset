@@ -4,7 +4,7 @@
       "title": "Start here",
       "pages": [
         { "slug": "getting-started", "title": "Getting started", "file": "getting-started.md", "summary": "Start Handset on your own computer with one line, open it signed in as its owner and finish setup." },
-        { "slug": "what-runs-today", "title": "What runs today", "file": "what-runs-today.md", "summary": "The foundation Handset runs on now, and how the contract tracks the phone system it is being built into." }
+        { "slug": "what-runs-today", "title": "What runs today", "file": "what-runs-today.md", "summary": "What works locally, how to check wait times in Queue reports and how the contract tracks progress." }
       ]
     },
     {

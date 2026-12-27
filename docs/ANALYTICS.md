@@ -8,6 +8,15 @@ The native API and customer-call CSV use the same current-owner authorization as
 the console. Scheduled reports bind the formula revision and exact owner recipient;
 a revoked owner or changed owner version prevents delivery.
 
+**Average speed of answer (ASA)** uses the reviewed queue entries for the
+selected interval. Add the seconds from entry into this queue until answer
+and divide by the number of answered entries, including answers after the
+target. For transfers and overflows, the wait starts again on entry to the
+receiving queue. Abandoned entries and callbacks add neither time nor count,
+even when service level includes abandons. An immediate answer adds one entry
+and zero seconds. With no answers, ASA is unavailable. Customer-call filters
+leave both queue totals unchanged.
+
 Local hours include their UTC offset, keeping both fall-back hours distinct.
 Person remains the current case owner. Handling user is a separate dimension: only a completed provider-read-back queue offer, bound to the canonical source and parent call, attributes a handler. Ringing, reservations and case ownership never supply handling evidence. A transfer may have multiple verified handlers; each sees the call once, so handling-user groups are not additive. Missing attribution remains Unattributed. The custom Provider service seconds measure sums completed source-offer durations once per selected handler; it is provider elapsed service, with talk, hold and wrap still supplied by the separate reviewed queue formulas.
 Completed or in-progress provider legs count as answered; this does not establish

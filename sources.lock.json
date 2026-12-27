@@ -436,7 +436,7 @@
       "executable": false
     },
     "docs/ANALYTICS.md": {
-      "sha256": "d0e316435000a9426534cc9c6b2dc079804d287c27752ad7db40e0160181e699",
+      "sha256": "7817c4681451e0726a760ce147f5c8e1313d242947cc194aaf164e0c8ce788c4",
       "executable": false
     },
     "docs/API.md": {
@@ -504,7 +504,7 @@
       "executable": false
     },
     "docs/HANDSET-CONSOLES.md": {
-      "sha256": "c1127f3038fde4c78affa59de47c1da5495295e90f64e7bf7aceae1eddd09dc3",
+      "sha256": "9af7999c1d75b15dff5b35a8ca771f9d5b7666a88f914e123c234fdcb51bc8ed",
       "executable": false
     },
     "docs/HANDSET-FLOWS.md": {
@@ -576,7 +576,7 @@
       "executable": false
     },
     "docs/site.json": {
-      "sha256": "1bc11516c0391202eb339d743b65beabdb7492538f758f9cdf9e33cf12b94965",
+      "sha256": "9e1d027891e15bcac6348bab4cbd7a856136ab3189d6952afeb038fc17823774",
       "executable": false
     },
     "docs/SUPERVISION.md": {
@@ -588,7 +588,7 @@
       "executable": false
     },
     "docs/what-runs-today.md": {
-      "sha256": "8fa8aefb5fc5209da902067f5ab8e382789498c900daa4ff1092f374245e6fcd",
+      "sha256": "bc31f0e454792b5fc92d20d93df4ea9863ffad721bb82cc7a38dd841b67629e5",
       "executable": false
     },
     "edition.json": {
@@ -2836,7 +2836,7 @@
       "executable": false
     },
     "src/handset/metrics/pages.ts": {
-      "sha256": "3be49994f30082f90d9d7d1130860ff91bf21ee9cdd8a1f84119f9ce53c1a737",
+      "sha256": "fc1259b26dc3fe5a29b996fe6a95b3d84f62a314c064a805fbfd6e5d20219f11",
       "executable": false
     },
     "src/handset/metrics/receptionist-pages.ts": {
