@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.4 — 2026-12-27
+
+Queue reports now show how the average speed of answer is worked out: total seconds of waiting divided by the number of answered entries. The wait runs from entry into the queue to the answer, including answers after the target. Abandoned entries and callbacks are left out. An immediate answer counts once with 0 seconds. With no answered entries there is no average, and the report says so. The guide has a worked example for checking a corrected worksheet.
+
+The calculation, saved reports and exports are unchanged. The same records give the same average as v0.1.3. As before, a change you propose while comparing a saved task is not saved, and Handset does not reschedule or cancel that task.
+
+No new migrations. Keep rer 0.2.177 and existing installation settings.
+
+To go back, serve v0.1.3 again on the same data and settings. Every record, report and average stays the same. Only the explanation beside the average and the worked example go away.
+
 ## 0.1.3 — 2026-12-27
 
 Open a saved task from a transcript and choose the line that moved, cancelled or corrected it. The task stays beside that line, and a corrected line shows its original and current wording. The address reopens the same comparison. If either line is corrected later, it shows the earlier wording and asks you to compare again.
