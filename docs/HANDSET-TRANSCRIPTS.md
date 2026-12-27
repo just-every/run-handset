@@ -18,19 +18,27 @@ owner. It confers no audio access or outbound authority.
 `GET /api/handset/transcripts` searches currently permitted effective text. It
 accepts `q`, `recordingId`, `numberId`, inclusive `from` and `to` epoch-millisecond
 bounds and `ownerId` for a cited action or promise owner. Source dates come from
-the provider recording record. Search examines at most the latest 50 granted
-recordings and reports that bound; it makes no whole-installation coverage
-claim. Unsupported filters are refused. Revoked sources and grants contribute
+the provider recording record. Search compares a literal phrase within one
+current passage, ignoring case, differences in whitespace and canonical Unicode
+composition. A follow-up owner and a phrase must match the same passage.
+Search examines at most the latest 50 granted recordings and reports that
+bound. It makes no whole-installation coverage claim. Unsupported filters are
+refused. Revoked sources and grants contribute
 no matches or counts. Search returns at most five matching moments and ten
-annotations per recording; detail retains the effective text of every segment
-and at most the latest 200 corrections and 200 annotations, with explicit bound
-flags. Older history stays in storage. Other communication types and complete pagination remain
-open work.
+annotations per recording. When the preview fills up, cited work takes priority.
+Every returned annotation cites a displayed passage. Check `momentsBounded` and
+`annotationsBounded` for partial previews. Detail retains every effective passage
+and the latest 200 corrections and 200 annotations, with explicit bound flags.
+Owner filtering and the work list use this annotation window. Older history
+stays in storage. Other communication types and complete pagination remain open
+work.
 
 For a transcript ID, the following relative operations are available:
 
 - `GET /api/handset/transcripts/{id}` returns the original, effective segments,
   exact recording offsets, correction history and separately typed annotations.
+  A corrected segment carries the latest `correction` revision, `createdBy`
+  and `createdAt` even if that revision falls outside the history window.
 - `POST /api/handset/transcripts/{id}/corrections` accepts a segment ID,
   replacement `text` and current transcript `revision`. An atomic revision fence
   refuses stale and concurrent conflicting writes. The native actor and time
@@ -68,12 +76,43 @@ using this foundation. No DONE claim is made.
 
 ## Search and correction console
 
-Open the transcript search link from recordings. Search currently granted text,
-open a dated result and follow its exact speaker offsets and cited annotations.
-Owners may correct English and Spanish segments with an atomic revision check;
-the original supplied text and attributed history remain visible. Missing text
-keeps its reason and offers no correction or commitment authoring form. Every
-page reuses the API's independent current text and source authority. The forms
-use the existing console theme and have labeled text controls; no icon-only
-control is introduced. Desktop and handset journeys cover a seven-call week,
-the Tuesday citation and owner, bilingual history, missing text and denied reads.
+Open **Search permitted transcript text** from Recordings. Enter a phrase and
+an optional **Day (UTC)**. **From** and **Through** include each selected minute
+in full. If you also select a day, the range narrows that day. The API still
+takes precise millisecond bounds. If an old phrase no longer matches after a
+correction, choose **Search without the phrase** to keep the day and other
+filters.
+
+**Cited follow-ups** lists the saved promises and inferred actions attached to
+the displayed passages. Open **Cited passage** to compare the speaker, exact
+offsets, current wording, original supplied text and attributed revisions.
+The transcript shows its other work too. Follow the link on a passage back to
+its task. Returning to search restores the filters.
+
+A correction never changes a saved task, owner or due time. The console shows
+**Review needed after correction** when the cited passage changed at or after
+the note's timestamp. Equal timestamps leave the order uncertain. Check the
+current wording against the saved note before relying on it. The list is built
+from existing annotations each time, so reloading or correcting a passage
+cannot create an extra task. It does not establish whether the work was done.
+
+Owners may correct English and Spanish segments with an atomic revision check.
+Missing text keeps its reason and offers no correction or commitment authoring
+form. Every page reuses the API's independent current text and source authority.
+Desktop and handset journeys cover a seven-call week, the Tuesday citation
+and owner, bilingual history, missing text and denied reads.
+
+### Offline handover exercise
+
+With the pinned dependencies installed, run the supplied-text projection test
+from the checkout root.
+
+```sh
+node --test --test-concurrency=1 --test-name-pattern='Supplied workshop handover' tests/handset-media-privacy.mjs
+```
+
+The seven invented records are in `tests/helpers/handset-transcript-week.mjs`.
+Compare the two dates matching “workshop booking”. On Tuesday 20 October, the
+promise cites Speaker B at 32.005–37.049 seconds. The correction says four
+places in Cedar. The earlier Desk note says six in Oak and needs review.
+The cabinet check is a separate pending action in the full transcript.

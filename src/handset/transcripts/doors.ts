@@ -1,3 +1,4 @@
+import { effectiveSegments, searchMatch, type Annotation, type Correction, type Segment } from './evidence'
 import type { Bindings } from '../../auth.server'
 import type { Session } from '../../modules/operator-auth/index.mjs'
 import { Fault, choice, id, integer, json, keys, owner, text, type ObjectValue } from '../core'
@@ -7,9 +8,6 @@ import { guard, nativeFence, sql } from '../delegation/store'
 import { activeSourceById, sourceFence } from '../providers/sources'
 
 interface Transcript {id:string;recording_id:string;source_id:string;source_revision:number;duration_ms:number;state:'supplied'|'missing';reason:string|null;original:string;created_by:string;created_at:number}
-interface Segment {id:string;speaker:string;language:'en'|'es';startMs:number;endMs:number;text:string;confidence:number}
-interface Annotation {id:string;transcript_id:string;segment_id:string;kind:string;text:string;owner_id:string|null;due_at:number|null;due_state:string|null;created_by:string;created_at:number}
-interface Correction {revision:number;segment_id:string;replacement:string;created_by:string;created_at:number}
 const permission=`g.revoked_at IS NULL AND g.expires_at>? AND p.status='active' AND p.version=g.person_version AND o.status='active' AND o.role='owner' AND o.version=g.owner_version`
 function accessFence(env:Bindings,personId:string,target:string){
  return guard(env,`SELECT CASE WHEN EXISTS(SELECT 1 FROM hnd_transcript_access g JOIN oa_operators p ON p.id=g.person_id JOIN oa_operators o ON o.id=g.created_by WHERE g.transcript_id=? AND g.person_id=? AND ${permission}) THEN 1 ELSE 0 END`,target,personId,Date.now())
@@ -34,7 +32,7 @@ async function read(env:Bindings,actor:Session,target:string){
  await commit(env,actor,'transcript.read',target,'completed',fences(),false,sourcePolicy(source))
  const recording=await sql(env,'SELECT occurred_at,parent_id FROM hnd_records WHERE id=?',row.recording_id).first<{occurred_at:number;parent_id:string|null}>()
  const corrections=(results[3].results as unknown as Correction[]).slice(0,200).reverse(),effectiveCorrections=results[5].results as unknown as Correction[],segments=JSON.parse(row.original) as Segment[]
- const effective=segments.map(segment=>({...segment,text:effectiveCorrections.find(c=>c.segment_id===segment.id)?.replacement??segment.text,lowConfidence:segment.confidence<0.8,moment:{recordingId:row.recording_id,startMs:segment.startMs,endMs:segment.endMs}}))
+ const effective=effectiveSegments(segments,effectiveCorrections,row.recording_id)
  return {id:row.id,recordingId:row.recording_id,recordedAt:recording!.occurred_at,callId:recording!.parent_id,numberId:source.number_id,sourceId:row.source_id,sourceRevision:row.source_revision,state:row.state,reason:row.reason,provenance:'owner-supplied text; speech accuracy and capture consent are unqualified',original:segments,segments:effective,corrections,annotations:(results[4].results as unknown as Annotation[]).slice(0,200).reverse(),historyBounded:results[3].results.length>200,annotationsBounded:results[4].results.length>200,revision:corrections.at(-1)?.revision??0}
 }
 /** Supplied text keeps provenance and never confers recording permission. */
@@ -87,15 +85,15 @@ export async function transcriptDoor(request:Request,env:Bindings,actor:Session,
  }
  if(path===base&&request.method==='GET'){
   for(const key of url.searchParams.keys())if(!['q','recordingId','from','to','numberId','ownerId'].includes(key))throw new Fault('unsupported_search_filter')
-  const query=text(url.searchParams.get('q')??'','query',200,true).toLocaleLowerCase(),recording=url.searchParams.get('recordingId'),number=url.searchParams.get('numberId'),person=url.searchParams.get('ownerId')
+  const query=text(url.searchParams.get('q')??'','query',200,true),recording=url.searchParams.get('recordingId'),number=url.searchParams.get('numberId'),person=url.searchParams.get('ownerId')
   const from=url.searchParams.has('from')?integer(Number(url.searchParams.get('from')),'from',0,8640000000000000):0,to=url.searchParams.has('to')?integer(Number(url.searchParams.get('to')),'to',from,8640000000000000):8640000000000000
   const candidates=await sql(env,`SELECT DISTINCT t.id FROM hnd_transcripts t JOIN hnd_records r ON r.id=t.recording_id JOIN hnd_sources s ON s.id=t.source_id JOIN hnd_transcript_access g ON g.transcript_id=t.id JOIN oa_operators p ON p.id=g.person_id JOIN oa_operators o ON o.id=g.created_by WHERE g.person_id=? AND ${permission} AND (? IS NULL OR t.recording_id=?) AND r.occurred_at BETWEEN ? AND ? AND (? IS NULL OR s.number_id=?) AND (? IS NULL OR EXISTS(SELECT 1 FROM hnd_transcript_annotations a WHERE a.transcript_id=t.id AND a.owner_id=?)) ORDER BY r.occurred_at DESC,t.id LIMIT 50`,actor.operator.id,Date.now(),recording,recording,from,to,number,number,person,person).all<{id:string}>()
   const matches=[]
   for(const candidate of candidates.results){
    try{
     const item=await read(env,actor,candidate.id)
-    const moments=item.segments.filter(s=>s.text.toLocaleLowerCase().includes(query))
-    if(!query||moments.length)matches.push({id:item.id,recordingId:item.recordingId,recordedAt:item.recordedAt,callId:item.callId,numberId:item.numberId,sourceId:item.sourceId,sourceRevision:item.sourceRevision,state:item.state,reason:item.reason,provenance:item.provenance,segments:moments.slice(0,5),annotations:item.annotations.filter(a=>moments.some(s=>s.id===a.segment_id)).slice(0,10),momentsBounded:moments.length>5})
+    const match=searchMatch(item,query,person)
+    if(match)matches.push(match)
    }catch(error){if(error instanceof Fault&&[403,404].includes(error.status))continue;throw error}
   }
   return json({matches,bounded:true,limit:50})
