@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.3 — 2026-12-27
+
+Open a saved task from a transcript and choose the line that moved, cancelled or corrected it. The task stays beside that line, and a corrected line shows its original and current wording. The address reopens the same comparison. If either line is corrected later, it shows the earlier wording and asks you to compare again.
+
+The address keeps the evidence only. A change you propose on the page is not saved and disappears when you leave or reload. Handset does not update, reschedule or cancel the saved task. Make actual cancellations and schedule changes separately, where that work is scheduled.
+
+No new migrations. Keep rer 0.2.177 and existing installation settings.
+
+To go back, first copy any proposal you still need: it exists only on the open page. Then serve v0.1.2 again on the same data and settings. Transcripts, corrections and saved tasks stay. The comparison goes away until you return. A kept comparison address does not open on v0.1.2, so find the transcript by search there. The same address works again after you return.
+
 ## 0.1.2 — 2026-12-27
 
 Find supplied transcript passages through the final minute of the day, open the cited owner and time range, and flag a saved promise when its wording changes. The public homepage puts Handset’s development status first.
