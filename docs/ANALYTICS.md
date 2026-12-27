@@ -39,6 +39,28 @@ even when service level includes abandons. An immediate answer adds one entry
 and zero seconds. With no answers, ASA is unavailable. Customer-call filters
 leave both queue totals unchanged.
 
+**Average handled time** groups entries by when they joined this queue.
+Include the start of the period and exclude the end. Count only answered
+entries that have closed, including callbacks. Divide their full talk, hold
+and wrap seconds, even those after the period ends, by that count. If no
+answered entries have closed, the average is unavailable. A zero-second
+completion counts once.
+
+Suppose 11 am to noon shows **13 (13 / 1)** with one answered entry still
+open. Noon to 1 pm shows **17 (17 / 1)**. For both hours together, add the
+seconds and counts separately to get **15 (30 / 2)**.
+
+- If the open entry closes after noon with zero handling seconds, the first
+  hour becomes **6.5 (13 / 2)** and the two hours together **10 (30 / 3)**.
+- If that duration is corrected to 9 seconds, the counts stay the same.
+  The averages become **11 (22 / 2)** and **13 (39 / 3)** respectively.
+  The noon hour stays at **17 (17 / 1)** throughout.
+
+An open entry keeps the report provisional. To check a correction, reread
+the same queue and period. A retained report keeps its captured figures.
+The totals alone can’t tell you which entry closed or what an earlier
+report showed.
+
 Local hours include their UTC offset, keeping both fall-back hours distinct.
 Person remains the current case owner. Handling user is a separate dimension: only a completed provider-read-back queue offer, bound to the canonical source and parent call, attributes a handler. Ringing, reservations and case ownership never supply handling evidence. A transfer may have multiple verified handlers; each sees the call once, so handling-user groups are not additive. Missing attribution remains Unattributed. The custom Provider service seconds measure sums completed source-offer durations once per selected handler; it is provider elapsed service, with talk, hold and wrap still supplied by the separate reviewed queue formulas.
 Completed or in-progress provider legs count as answered; this does not establish

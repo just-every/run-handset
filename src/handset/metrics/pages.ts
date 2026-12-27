@@ -9,6 +9,15 @@ const selection=(title:string,name:string,values:string[],selected:string)=>{con
 const numberField=(title:string,name:string,value:number)=>field(title,name,String(value),'number')
 const value=(metric:{numerator:number;denominator:number;value:number|null},percent=false)=>metric.value===null?'Unavailable (zero denominator)':`${percent?(metric.value*100).toFixed(2)+'%':Number(metric.value.toFixed(4))} (${metric.numerator} / ${metric.denominator})`
 const formatSeconds=(n:number)=>`${n} ${n===1?'second':'seconds'}`
+function entryPeriod({startAt,endAt,timezone}:Config){
+ // Formatting a single range can collapse the two occurrences of a repeated hour.
+ const local=new Intl.DateTimeFormat('en-US',{timeZone:timezone,dateStyle:'medium',timeStyle:'long'})
+ const start=e(new Date(startAt).toISOString()),end=e(new Date(endAt).toISOString())
+ return `<p><strong>Queue entry period · ${e(timezone)}</strong><br>
+ From <time datetime="${start}">${e(local.format(startAt))}</time> (included)<br>
+ Until <time datetime="${end}">${e(local.format(endAt))}</time> (excluded)
+ <span class="hs-row-meta">${start} to ${end}</span></p>`
+}
 function shortPolicy(c:Config,abandoned:number){
  if(abandoned===0)return 'No abandons were recorded in this period.'
  if(c.shortSeconds===0)return 'At a cutoff of 0 seconds, every abandon is eligible.'
@@ -38,12 +47,26 @@ function answerWait(asa:Report['asaSeconds']){
  <dt>How to read this average</dt><dd id="answer-wait">${e(calculation)}
  <span class="hs-row-meta">Wait runs from queue entry to answer, even past the target. Exclude abandoned entries and callbacks. A 0-second answer counts once. With no answers, there’s no average.</span></dd>`
 }
+function handledTime({ahtSeconds:aht,totals,finalized,provisional}:Report){
+ const {numerator:seconds,denominator:completed}=aht
+ const {talkSeconds:talk,holdSeconds:hold,wrapSeconds:wrap}=totals
+ const [average,calculation]=aht.value===null
+  ? ['Unavailable (no completed handling)','Total talk, hold and wrap seconds ÷ completed entries']
+  : [value(aht),`${formatSeconds(seconds)} (${talk} talk + ${hold} hold + ${wrap} wrap) ÷ ${completed} completed ${completed===1?'entry':'entries'}`]
+ const status=finalized?'Final.':`Provisional · ${provisional} open ${provisional===1?'entry':'entries'}.`
+ return `<dt>Average handled time (seconds)</dt><dd aria-describedby="handled-time">${e(average)}</dd>
+ <dt>How to read handling time</dt><dd id="handled-time">${e(calculation)}
+ <span class="hs-row-meta"><strong>${e(status)}</strong> Queue entry time sets the period (start included, end excluded). Count only answered entries that have closed, including callbacks. Include all their handling, even past the end. A 0-second completion adds one entry and no time.</span></dd>`
+}
 export function reportBody(report:Report,interactive=false){
  const c=report.config
- return `<p>${report.finalized?'Finalized entries':'Provisional entries: '+report.provisional} · ${e(report.formulaVersion)} · Configuration ${c.revision}</p><p>${e(new Date(c.startAt).toISOString())} to ${e(new Date(c.endAt).toISOString())}, end excluded. Display timezone: ${e(c.timezone)}. ${e(new Intl.DateTimeFormat('en-US',{timeZone:c.timezone,dateStyle:'medium',timeStyle:'long'}).format(c.startAt))}</p><p>Service level: ${e(c.method)}; answer target T ${c.targetSeconds}s; short threshold S ${c.shortSeconds}s; short abandons ${c.excludeShort?'excluded':'included'}. Callback work keeps its parent and adds no inbound arrival.</p><dl>
+ return `<p>${report.finalized?'Finalized entries':'Provisional entries: '+report.provisional} · ${e(report.formulaVersion)} · Configuration ${c.revision}</p>
+ ${entryPeriod(c)}
+ <p>Service level: ${e(c.method)}; answer target T ${c.targetSeconds}s; short threshold S ${c.shortSeconds}s; short abandons ${c.excludeShort?'excluded':'included'}. Callback work keeps its parent and adds no inbound arrival.</p><dl>
  ${serviceCounts(report)}
  ${answerWait(report.asaSeconds)}
- <dt>Eligible abandonment</dt><dd>${e(value(report.abandonment,true))}</dd><dt>Mean eligible abandon wait (seconds)</dt><dd>${e(value(report.averageAbandonSeconds))}</dd><dt>Average handled time (seconds)</dt><dd>${e(value(report.ahtSeconds))}</dd>
+ <dt>Eligible abandonment</dt><dd>${e(value(report.abandonment,true))}</dd><dt>Mean eligible abandon wait (seconds)</dt><dd>${e(value(report.averageAbandonSeconds))}</dd>
+ ${handledTime(report)}
  ${Object.entries(report.totals).map(([name,total])=>{
   if(name==='shortAbandons')return `<dt>Abandons excluded as short</dt><dd aria-describedby="abandon-counts">${total}</dd>`
   return `<dt>${e(name.replace(/([A-Z])/g,' $1'))}</dt><dd>${total}</dd>`
